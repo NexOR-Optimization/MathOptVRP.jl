@@ -152,8 +152,15 @@ import MathOptInterface as MOI
     end
 
     @testset "sum_distances / op_sum_distances" begin
-        # The bare stub has no methods.
-        @test_throws MethodError MathOptVRP.sum_distances(zeros(Int, 2, 2), [1, 2])
+        dist = [0 1 2; 4 0 3; 5 6 0]
+        # The path is not closed and zero entries are skipped.
+        @test MathOptVRP.sum_distances(dist, [3, 1, 2]) == 5 + 1
+        @test MathOptVRP.sum_distances(dist, [3, 1, 2, 3]) == 5 + 1 + 3
+        @test MathOptVRP.sum_distances(dist, [3, 1, 0, 0, 2]) == 5 + 1
+        # An empty route goes from its first to its last node.
+        @test MathOptVRP.sum_distances(dist, [3, 0, 0, 1]) == 5
+        @test MathOptVRP.sum_distances(dist, [3, 0, 0, 3]) == 0
+        @test MathOptVRP.sum_distances(dist, Int[]) == 0
 
         # `op_sum_distances` is a `NonlinearOperator` over `:sum_distances`.
         @test MathOptVRP.op_sum_distances isa JuMP.NonlinearOperator
