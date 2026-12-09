@@ -350,3 +350,50 @@ SumGetIndex(values::AbstractVector{T}) where {T<:Real} =
 MOI.dimension(s::SumGetIndex) = length(s.values) + 1
 
 Base.copy(s::SumGetIndex) = s
+
+"""
+    SumDistances(distance[, num_items])
+
+Definition constraint applied to `[total; first; route; last]`, where `route`
+contains the `num_items` proxy variables of one variable-length route, for
+instance a column of a [`Partition`](@ref), and `first` and `last` are rows of
+`distance`. It defines `total` as
+[`sum_distances(distance, [first; route; last])`](@ref sum_distances), the
+length of the path from `first` to `last` through the route, which is
+`distance[first, last]` if the route is empty. This is the form of
+[`op_sum_distances`](@ref) as a set, so that the matrix is data of the set
+rather than an argument of a `MOI.ScalarNonlinearFunction`. Solvers with
+native sequence expressions may substitute `total` rather than creating a
+decision variable.
+"""
+struct SumDistances{T<:Real} <: MOI.AbstractVectorSet
+    distance::Matrix{T}
+    num_items::Int
+    function SumDistances{T}(
+        distance::Matrix{T},
+        num_items::Integer = size(distance, 1) - 1,
+    ) where {T<:Real}
+        size(distance, 1) == size(distance, 2) || throw(DimensionMismatch(
+            "SumDistances distance matrix must be square; got $(size(distance)).",
+        ))
+        num_items >= 0 || throw(ArgumentError("num_items must be nonnegative."))
+        return new{T}(distance, num_items)
+    end
+end
+
+function SumDistances(
+    distance::Matrix{T},
+    num_items::Integer = size(distance, 1) - 1,
+) where {T<:Real}
+    return SumDistances{T}(distance, num_items)
+end
+
+MOI.dimension(s::SumDistances) = s.num_items + 3
+
+Base.copy(s::SumDistances) = s
+
+function Base.:(==)(a::SumDistances, b::SumDistances)
+    return a.distance == b.distance && a.num_items == b.num_items
+end
+
+Base.hash(s::SumDistances, h::UInt) = hash(s.num_items, hash(s.distance, h))

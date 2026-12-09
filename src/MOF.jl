@@ -29,6 +29,7 @@ _MOF.head_name(::Type{RouteOrder}) = "MathOptVRPRouteOrder"
 _MOF.head_name(::Type{RouteExtremities}) = "MathOptVRPRouteExtremities"
 _MOF.head_name(::Type{IsEmpty}) = "MathOptVRPIsEmpty"
 _MOF.head_name(::Type{<:SumGetIndex}) = "MathOptVRPSumGetIndex"
+_MOF.head_name(::Type{<:SumDistances}) = "MathOptVRPSumDistances"
 
 function _MOF.set_to_moi(::Val{:MathOptVRPPermutation}, ::Type{T}, object::Dict) where {T}
     return Permutation(Int(object["dimension"]))
@@ -125,4 +126,8 @@ end
 
 function _MOF.set_to_moi(::Val{:MathOptVRPSumGetIndex}, ::Type{T}, object::Dict) where {T}
     return SumGetIndex(convert(Vector{T}, object["values"]))
+end
+
+function _MOF.set_to_moi(::Val{:MathOptVRPSumDistances}, ::Type{T}, object::Dict) where {T}
+    return SumDistances(_mof_matrix(T, object["distance"]), Int(object["num_items"]))
 end

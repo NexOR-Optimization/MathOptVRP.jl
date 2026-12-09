@@ -186,6 +186,17 @@ import MathOptInterface as MOI
         @test sum_set.values == [2, 3, 5]
         @test MOI.dimension(sum_set) == 4
         @test copy(sum_set) === sum_set
+        distance = [0 4 6; 4 0 3; 6 3 0]
+        distances = MathOptVRP.SumDistances(distance)
+        @test distances.num_items == 2
+        @test MOI.dimension(distances) == 2 + 3
+        @test copy(distances) === distances
+        @test distances == MathOptVRP.SumDistances(Float64.(distance))
+        @test hash(distances) == hash(MathOptVRP.SumDistances(Float64.(distance)))
+        @test distances != MathOptVRP.SumDistances(distance, 1)
+        @test MOI.dimension(MathOptVRP.SumDistances(distance, 5)) == 5 + 3
+        @test_throws ArgumentError MathOptVRP.SumDistances(distance, -1)
+        @test_throws DimensionMismatch MathOptVRP.SumDistances(distance[:, 1:2], 2)
     end
 
     include("MOF.jl")

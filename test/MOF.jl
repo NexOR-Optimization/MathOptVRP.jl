@@ -44,6 +44,7 @@ end
         MathOptVRP.RouteExtremities(Bool[true, false, true]),
         MathOptVRP.IsEmpty(3),
         MathOptVRP.SumGetIndex([2.0, 3.0, 5.0]),
+        MathOptVRP.SumDistances(travel, 2),
     ]
 
     source = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Float64}())
