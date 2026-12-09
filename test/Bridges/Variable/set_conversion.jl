@@ -1,4 +1,4 @@
-module TestPermutationToPartitionBridge
+module TestVariableSetConversionBridge
 
 using Test
 
@@ -18,7 +18,7 @@ end
 
 function test_runtests_PermutationToPartition()
     MOI.Bridges.runtests(
-        MathOptVRP.Bridges.PermutationToPartitionBridge,
+        MathOptVRP.Bridges.Variable.PermutationToPartitionBridge,
         model -> MOI.add_constrained_variables(model, MathOptVRP.Permutation(3)),
         model ->
             MOI.add_constrained_variables(model, MathOptVRP.Partition(3, 1)),
@@ -28,7 +28,7 @@ end
 
 function test_runtests_PartitionToPartitionPD()
     MOI.Bridges.runtests(
-        MathOptVRP.Bridges.PartitionToPartitionPDBridge,
+        MathOptVRP.Bridges.Variable.PartitionToPartitionPDBridge,
         model -> MOI.add_constrained_variables(model, MathOptVRP.Partition(3, 2)),
         model -> MOI.add_constrained_variables(
             model,
@@ -41,16 +41,16 @@ end
 function test_add_all_bridges()
     model = MOI.Bridges.LazyBridgeOptimizer(MOI.Utilities.Model{Float64}())
     MathOptVRP.Bridges.add_all_bridges(model)
-    @test MathOptVRP.Bridges.PermutationToPartitionBridge{Float64} in
+    @test MathOptVRP.Bridges.Variable.PermutationToPartitionBridge{Float64} in
           model.variable_bridge_types
-    @test MathOptVRP.Bridges.PartitionToPartitionPDBridge{Float64} in
+    @test MathOptVRP.Bridges.Variable.PartitionToPartitionPDBridge{Float64} in
           model.variable_bridge_types
     return
 end
 
 
 function test_supports_constrained_variable_PartitionToPartitionPD()
-    BT = MathOptVRP.Bridges.PartitionToPartitionPDBridge{Float64}
+    BT = MathOptVRP.Bridges.Variable.PartitionToPartitionPDBridge{Float64}
     @test MOI.Bridges.Variable.supports_constrained_variable(
         BT,
         MathOptVRP.Partition,
@@ -77,7 +77,7 @@ end
 function test_runtests_PermutationToPartition_objective()
     for n in (1, 4)
         MOI.Bridges.runtests(
-            MathOptVRP.Bridges.PermutationToPartitionBridge,
+            MathOptVRP.Bridges.Variable.PermutationToPartitionBridge,
             model -> begin
                 x, _ = MOI.add_constrained_variables(model, MathOptVRP.Permutation(n))
                 _set_objective(model, x)
@@ -95,7 +95,7 @@ function test_runtests_PermutationToPartition_objective()
 end
 
 function test_supports_constrained_variable()
-    BT = MathOptVRP.Bridges.PermutationToPartitionBridge{Float64}
+    BT = MathOptVRP.Bridges.Variable.PermutationToPartitionBridge{Float64}
     @test MOI.Bridges.Variable.supports_constrained_variable(
         BT,
         MathOptVRP.Permutation,
@@ -113,7 +113,7 @@ end
 # `map_set` (bridge → user) and `inverse_map_set` (user → bridge) are the
 # `Base.convert` methods of `src/sets.jl`.
 function test_map_set()
-    BT = MathOptVRP.Bridges.PermutationToPartitionBridge{Float64}
+    BT = MathOptVRP.Bridges.Variable.PermutationToPartitionBridge{Float64}
     @test MOI.Bridges.inverse_map_set(BT, MathOptVRP.Permutation(3)) ==
           MathOptVRP.Partition(3, 1)
     @test MOI.Bridges.map_set(BT, MathOptVRP.Partition(3, 1)) ==
@@ -122,7 +122,7 @@ function test_map_set()
 end
 
 function test_map_set_PartitionToPartitionPD()
-    BT = MathOptVRP.Bridges.PartitionToPartitionPDBridge{Float64}
+    BT = MathOptVRP.Bridges.Variable.PartitionToPartitionPDBridge{Float64}
     @test MOI.Bridges.inverse_map_set(BT, MathOptVRP.Partition(3, 2)) ==
           MathOptVRP.PartitionPD(3, 0, 2)
     @test MOI.Bridges.map_set(BT, MathOptVRP.PartitionPD(3, 0, 2)) ==
@@ -130,6 +130,6 @@ function test_map_set_PartitionToPartitionPD()
     return
 end
 
-end # module TestPermutationToPartitionBridge
+end # module TestVariableSetConversionBridge
 
-TestPermutationToPartitionBridge.runtests()
+TestVariableSetConversionBridge.runtests()

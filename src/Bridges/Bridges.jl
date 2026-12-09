@@ -3,13 +3,11 @@ module Bridges
 import MathOptInterface as MOI
 import JuMP
 
-using ..MathOptVRP: Partition, PartitionPD, Permutation
-
-include("PermutationToPartitionBridge.jl")
+include("Variable/Variable.jl")
 
 const _ALL_BRIDGE_TYPES = Any[
-    PermutationToPartitionBridge,
-    PartitionToPartitionPDBridge,
+    Variable.PermutationToPartitionBridge,
+    Variable.PartitionToPartitionPDBridge,
 ]
 
 """

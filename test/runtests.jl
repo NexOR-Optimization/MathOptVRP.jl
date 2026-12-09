@@ -201,7 +201,7 @@ import MathOptInterface as MOI
 
     include("MOF.jl")
 
-    include("Bridges/PermutationToPartitionBridge.jl")
+    include("Bridges/Variable/set_conversion.jl")
 
     if VERSION.major == 1 && VERSION.minor == 10
         include("test_ortools.jl")
