@@ -202,6 +202,9 @@ import MathOptInterface as MOI
     include("MOF.jl")
 
     include("Bridges/Variable/set_conversion.jl")
+    include("Bridges/Constraint/sum_distances.jl")
+    include("Bridges/Objective/sum_distances.jl")
+    include("Bridges/sum_distances.jl")
 
     if VERSION.major == 1 && VERSION.minor == 10
         include("test_ortools.jl")
