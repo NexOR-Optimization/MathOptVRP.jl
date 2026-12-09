@@ -375,6 +375,45 @@ function MathOptVRP.Tests.test_vrp(
     return
 end
 
+# Like `test_vrp` but the trucks leave from `origin` and end their route at
+# another node `destination`, so a solver that closes the path of
+# `op_sum_distances` with an edge back to `origin` gets another objective.
+function MathOptVRP.Tests.test_open_vrp(
+    optimizer_factory;
+    seed::Int = 1234,
+    n_customers::Int = 6,
+    n_trucks::Int = 2,
+    time_limit::Real = 5,
+    kwargs...,
+)
+    Random.seed!(seed)
+    n = n_customers
+    x = rand(n + 2)
+    y = rand(n + 2)
+    M = [round(Int, 100hypot(x[i] - x[j], y[i] - y[j])) for i = 1:(n+2), j = 1:(n+2)]
+    origin, destination = n + 1, n + 2
+    model = _model(optimizer_factory; time_limit)
+    JuMP.@variable(
+        model,
+        nodes[1:n, 1:n_trucks] in MathOptVRP.Partition(n, n_trucks),
+    )
+    JuMP.@objective(
+        model,
+        Min,
+        sum(
+            MathOptVRP.op_sum_distances(M, vcat(origin, nodes[:, i], destination)) for
+            i = 1:n_trucks
+        ),
+    )
+    JuMP.optimize!(model)
+    @test JuMP.termination_status(model) in _OPTIMAL_STATUSES
+    routes = _read_routes(nodes)
+    _check_partition(routes, n)
+    @test round(Int, JuMP.objective_value(model)) ==
+          sum(MathOptVRP.sum_distances(M, [origin; r; destination]) for r in routes)
+    return
+end
+
 function MathOptVRP.Tests.test_vrppd(
     optimizer_factory;
     seed::Int = 1234,
@@ -571,6 +610,13 @@ function MathOptVRP.Tests.runtests(
         end
         @testset "VRP" begin
             MathOptVRP.Tests.test_vrp(
+                optimizer_factory;
+                time_limit,
+                kwargs...,
+            )
+        end
+        @testset "Open VRP" begin
+            MathOptVRP.Tests.test_open_vrp(
                 optimizer_factory;
                 time_limit,
                 kwargs...,

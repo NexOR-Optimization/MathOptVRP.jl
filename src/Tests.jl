@@ -11,6 +11,7 @@
 module Tests
 function test_tsp end
 function test_vrp end
+function test_open_vrp end
 function test_vrppd end
 function test_vrptw end
 function test_cvrp end
